@@ -184,19 +184,30 @@ select:focus{border-color:var(--brand)}
 .profit-summary-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border)}
 .profit-summary-row:last-child{border-bottom:none;font-weight:800;font-size:15px;margin-top:4px;padding-top:8px}
 
-/* Low Stock panel */
-.low-stock-panel{background:var(--surface);border-radius:14px;padding:20px;border:1px solid var(--border);margin-bottom:16px}
-.low-stock-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.low-stock-title{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
-.low-stock-count{background:#ef4444;color:white;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;min-width:24px;text-align:center}
-.low-stock-item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
-.low-stock-item:last-child{border-bottom:none}
-.low-stock-emoji{font-size:24px;flex-shrink:0}
-.low-stock-name{flex:1;font-size:13px;font-weight:600;color:var(--text)}
-.low-stock-bar-wrap{flex:2;display:flex;align-items:center;gap:10px}
-.low-stock-bar-bg{flex:1;height:8px;background:var(--border2);border-radius:4px;overflow:hidden}
-.low-stock-bar-fill{height:100%;border-radius:4px;transition:width 0.5s ease}
-.low-stock-qty{font-size:13px;font-weight:700;color:var(--text);min-width:28px;text-align:right;background:rgba(201,168,76,0.15);padding:2px 8px;border-radius:20px}
+/* ── INVENTORY PAGE ── */
+.inventory-page{padding:20px;overflow-y:auto;flex:1;background:var(--bg)}
+.inv-header-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.inv-filter-btns{display:flex;gap:8px}
+.inv-filter-btn{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--border2);background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.2s}
+.inv-filter-btn.active{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:white;border-color:var(--brand)}
+.inv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.inv-card{background:var(--surface);border-radius:12px;padding:14px;border:1px solid var(--border);text-align:center}
+.inv-card-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.inv-card-val{font-size:24px;font-weight:800}
+.inv-table-wrap{background:var(--surface);border-radius:14px;padding:20px;border:1px solid var(--border)}
+.inv-table-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.inv-count-badge{background:#ef4444;color:white;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:700}
+.inv-count-badge.orange{background:#f59e0b}
+.inv-table{width:100%;border-collapse:collapse;font-size:13px}
+.inv-table th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--border);color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.4px}
+.inv-table td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.inv-table tr:last-child td{border-bottom:none}
+.inv-table tr:hover td{background:var(--surface2)}
+.inv-stock-bar-bg{width:80px;height:7px;background:var(--border2);border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.inv-stock-bar-fill{height:100%;border-radius:4px;transition:width 0.5s ease}
+.inv-restock-btn{background:linear-gradient(135deg,#c9a84c,#a07830);color:white;padding:5px 14px;border-radius:7px;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.inv-restock-btn:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(201,168,76,0.4)}
+.inv-empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
 
 .expense-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:8px;background:var(--surface2);border:1px solid var(--border)}
 .expense-del-btn{background:none;color:#ef4444;font-size:16px;padding:2px 6px;flex-shrink:0;opacity:0.6}
@@ -454,7 +465,6 @@ select:focus{border-color:var(--brand)}
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:10px">
-    <!-- Stock badges: admin only — hidden for cashiers -->
     <span class="low-stock-badge hidden" id="lowStockBadge">0 Low Stock</span>
     <span class="low-stock-badge hidden" id="outStockBadge" style="background:#7c3aed">0 Out of Stock</span>
     <div class="user-badge hidden" id="userBadge">👤 <span id="userBadgeName"></span></div>
@@ -467,6 +477,7 @@ select:focus{border-color:var(--brand)}
 <div class="tabs">
   <div class="tab active" id="tab-pos" onclick="switchTab('pos')">🛒 Point of Sale</div>
   <div class="tab" id="tab-reports" onclick="switchTab('reports')">▦ Reports</div>
+  <div class="tab" id="tab-inventory" onclick="switchTab('inventory')">📦 Inventory</div>
   <div class="tab" id="tab-expenses" onclick="switchTab('expenses')">💸 Expenses</div>
   <div class="tab" id="tab-settings" onclick="switchTab('settings')">⚙ Settings</div>
 </div>
@@ -519,7 +530,6 @@ select:focus{border-color:var(--brand)}
 <!-- REPORTS PAGE -->
 <div class="page" id="page-reports">
   <div class="reports-page">
-    <!-- Header row -->
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
       <div style="display:flex;gap:8px">
         <button class="report-tab active" onclick="loadReport('today', this)">Today</button>
@@ -529,7 +539,6 @@ select:focus{border-color:var(--brand)}
       <button onclick="clearReportsPrompt()" style="padding:8px 16px;background:#fee2e2;color:#ef4444;border:1px solid #fecaca;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">🗑️ Clear All Reports</button>
     </div>
 
-    <!-- KPI cards -->
     <div class="stats-grid" id="statsGrid">
       <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" id="statRevenue">KSh 0</div></div>
       <div class="stat-card"><div class="stat-label">Gross Profit</div><div class="stat-value" id="statAvg">KSh 0</div></div>
@@ -539,9 +548,7 @@ select:focus{border-color:var(--brand)}
       <div class="stat-card"><div class="stat-label">M-Pesa Sales</div><div class="stat-value" id="statMpesa">0</div></div>
     </div>
 
-    <!-- Analytics row: bar chart + payment breakdown -->
     <div class="analytics-row">
-      <!-- Bar chart -->
       <div class="chart-card">
         <div class="chart-title">
           <span>📊 Daily Revenue — Last 14 Days</span>
@@ -552,7 +559,6 @@ select:focus{border-color:var(--brand)}
         </div>
       </div>
 
-      <!-- Payment breakdown + profit summary -->
       <div class="chart-card" style="display:flex;flex-direction:column;gap:0">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">💳 Payment Breakdown</div>
         <div class="pay-breakdown" id="payBreakdownWrap">
@@ -564,14 +570,6 @@ select:focus{border-color:var(--brand)}
           <div class="profit-summary-row"><span style="color:#4ade80;font-weight:800">Gross Profit</span><span id="psSummaryProfit" style="color:#4ade80">KSh 0 (0%)</span></div>
         </div>
       </div>
-    </div>
-
-    <!-- Low Stock Alerts (admin only) -->
-    <div class="low-stock-panel" id="lowStockPanel">
-      <div class="low-stock-header">
-        <div class="low-stock-title">⚠️ Low Stock Alerts <span class="low-stock-count" id="lowStockPanelCount">0</span></div>
-      </div>
-      <div id="lowStockPanelList"><div style="color:var(--muted);font-size:13px;text-align:center;padding:16px">All products well stocked ✓</div></div>
     </div>
 
     <!-- Cashier breakdown -->
@@ -590,6 +588,74 @@ select:focus{border-color:var(--brand)}
         <table>
           <thead><tr><th>Receipt #</th><th>Time</th><th>Items</th><th>Total</th><th>Payment</th><th>Cashier</th><th></th></tr></thead>
           <tbody id="salesTableBody"><tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px">No sales yet</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY PAGE (NEW) -->
+<div class="page" id="page-inventory">
+  <div class="inventory-page">
+    <div class="inv-header-row">
+      <div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:4px">📦 Inventory</div>
+        <div style="font-size:13px;color:var(--muted)">Monitor stock levels and restock low items</div>
+      </div>
+      <div class="inv-filter-btns">
+        <button class="inv-filter-btn active" id="invFilter-all" onclick="setInvFilter('all',this)">All Products</button>
+        <button class="inv-filter-btn" id="invFilter-low" onclick="setInvFilter('low',this)">⚠️ Low Stock</button>
+        <button class="inv-filter-btn" id="invFilter-out" onclick="setInvFilter('out',this)">❌ Out of Stock</button>
+      </div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="inv-stats">
+      <div class="inv-card">
+        <div class="inv-card-label">Total Products</div>
+        <div class="inv-card-val" id="invStatTotal" style="color:var(--text)">0</div>
+      </div>
+      <div class="inv-card">
+        <div class="inv-card-label">In Stock</div>
+        <div class="inv-card-val" id="invStatOk" style="color:#4ade80">0</div>
+      </div>
+      <div class="inv-card">
+        <div class="inv-card-label">Low Stock</div>
+        <div class="inv-card-val" id="invStatLow" style="color:#f59e0b">0</div>
+      </div>
+      <div class="inv-card">
+        <div class="inv-card-label">Out of Stock</div>
+        <div class="inv-card-val" id="invStatOut" style="color:#ef4444">0</div>
+      </div>
+      <div class="inv-card">
+        <div class="inv-card-label">Total Units</div>
+        <div class="inv-card-val" id="invStatUnits" style="color:var(--brand)">0</div>
+      </div>
+    </div>
+
+    <!-- Inventory table -->
+    <div class="inv-table-wrap">
+      <div class="inv-table-title">
+        <span id="invTableTitle">All Products</span>
+        <span class="inv-count-badge" id="invTableCount">0</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Cost</th>
+              <th>Stock Level</th>
+              <th>Alert At</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="invTableBody">
+            <tr><td colspan="8" class="inv-empty">Loading inventory…</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -725,6 +791,7 @@ let editingProductId=null,activeTab='pos',searchQuery='',activeCategory='all',la
 let currentReportRange='today',allSales=[],allExpenses=[];
 let currentUser=null,loginRole=null,loginPin='',shiftStartTime=null;
 let mpesaListener=null,mpesaTimer=null,mpesaTimeoutHandle=null,mpesaOrderTotal=0;
+let currentInvFilter='all';
 const MPESA_TIMEOUT_SECS=300;
 
 // ── INIT ──
@@ -795,9 +862,9 @@ function isOwner(){return currentUser&&currentUser.role==='owner';}
 function applyTabVisibility(){
   const owner=isOwner();
   document.getElementById('tab-reports').classList.toggle('hidden-tab',!owner);
+  document.getElementById('tab-inventory').classList.toggle('hidden-tab',!owner);
   document.getElementById('tab-expenses').classList.toggle('hidden-tab',!owner);
   document.getElementById('tab-settings').classList.toggle('hidden-tab',!owner);
-  // Stock alert badges — admin only
   if(!owner){
     document.getElementById('lowStockBadge').classList.add('hidden');
     document.getElementById('outStockBadge').classList.add('hidden');
@@ -870,7 +937,7 @@ function listenProducts(){
     });
     renderProducts();renderCategoryFilter();renderProductsTable();
     if(isOwner())updateStockAlerts();
-    renderLowStockPanel();
+    if(activeTab==='inventory')renderInventoryPage();
   },err=>showToast('Error loading products: '+err.message,'error'));
 }
 function renderProducts(){
@@ -900,33 +967,95 @@ function updateStockAlerts(){
   const low=products.filter(p=>(p.stock||0)>0&&(p.stock||0)<=(p.lowStock||5)).length;
   const out=products.filter(p=>(p.stock||0)===0).length;
   const lb=document.getElementById('lowStockBadge'),ob=document.getElementById('outStockBadge');
-  // Only show for owner
   if(!isOwner()){lb.classList.add('hidden');ob.classList.add('hidden');return;}
   low>0?(lb.textContent=`${low} Low Stock`,lb.classList.remove('hidden')):lb.classList.add('hidden');
   out>0?(ob.textContent=`${out} Out of Stock`,ob.classList.remove('hidden')):ob.classList.add('hidden');
 }
 
-// ── LOW STOCK PANEL (reports page, admin only) ──
-function renderLowStockPanel(){
-  const panel=document.getElementById('lowStockPanel');
-  const list=document.getElementById('lowStockPanelList');
-  const countEl=document.getElementById('lowStockPanelCount');
-  const lowItems=products.filter(p=>(p.stock||0)<=(p.lowStock||5)).sort((a,b)=>(a.stock||0)-(b.stock||0));
-  countEl.textContent=lowItems.length;
-  if(!lowItems.length){list.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px">All products well stocked ✓</div>';return;}
-  // Bar width = stock / (lowStock * 3) capped at 100%
-  list.innerHTML=lowItems.map(p=>{
-    const stock=p.stock||0,threshold=(p.lowStock||5)*3;
-    const pct=Math.min(100,Math.round((stock/threshold)*100));
-    const color=stock===0?'#ef4444':stock<=(p.lowStock||5)/2?'#f59e0b':'#4ade80';
-    return `<div class="low-stock-item">
-      <span class="low-stock-emoji">${p.emoji||'📦'}</span>
-      <span class="low-stock-name">${p.name}</span>
-      <div class="low-stock-bar-wrap">
-        <div class="low-stock-bar-bg"><div class="low-stock-bar-fill" style="width:${pct}%;background:${color}"></div></div>
-      </div>
-      <span class="low-stock-qty">${stock}</span>
-    </div>`;
+// ── INVENTORY PAGE ──
+function setInvFilter(filter,btn){
+  currentInvFilter=filter;
+  document.querySelectorAll('.inv-filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventoryPage();
+}
+
+function renderInventoryPage(){
+  // Summary stats
+  const total=products.length;
+  const outItems=products.filter(p=>(p.stock||0)===0);
+  const lowItems=products.filter(p=>(p.stock||0)>0&&(p.stock||0)<=(p.lowStock||5));
+  const okItems=products.filter(p=>(p.stock||0)>(p.lowStock||5));
+  const totalUnits=products.reduce((s,p)=>s+(p.stock||0),0);
+
+  document.getElementById('invStatTotal').textContent=total;
+  document.getElementById('invStatOk').textContent=okItems.length;
+  document.getElementById('invStatLow').textContent=lowItems.length;
+  document.getElementById('invStatOut').textContent=outItems.length;
+  document.getElementById('invStatUnits').textContent=totalUnits.toLocaleString();
+
+  // Filter
+  let filtered=products;
+  let titleText='All Products';
+  if(currentInvFilter==='low'){filtered=lowItems;titleText='⚠️ Low Stock Items';}
+  else if(currentInvFilter==='out'){filtered=outItems;titleText='❌ Out of Stock Items';}
+
+  // Sort: out first, then low, then ok; within each group by stock asc
+  filtered=[...filtered].sort((a,b)=>{
+    const sa=a.stock||0,sb=b.stock||0;
+    const la=a.lowStock||5,lb2=b.lowStock||5;
+    const rankA=sa===0?0:sa<=la?1:2;
+    const rankB=sb===0?0:sb<=lb2?1:2;
+    if(rankA!==rankB)return rankA-rankB;
+    return sa-sb;
+  });
+
+  document.getElementById('invTableTitle').textContent=titleText;
+  const countBadge=document.getElementById('invTableCount');
+  countBadge.textContent=filtered.length;
+  countBadge.className='inv-count-badge'+(currentInvFilter==='low'?' orange':'');
+
+  const tbody=document.getElementById('invTableBody');
+  if(!filtered.length){
+    const msgs={low:'All products are well stocked ✓',out:'No products are out of stock ✓',all:'No products found. Add some in Settings.'};
+    tbody.innerHTML=`<tr><td colspan="8" class="inv-empty">${msgs[currentInvFilter]||'No products'}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML=filtered.map(p=>{
+    const stock=p.stock||0,threshold=p.lowStock||5;
+    const isOut=stock===0,isLow=!isOut&&stock<=threshold;
+    const barMax=Math.max(threshold*3,stock,1);
+    const barPct=Math.min(100,Math.round((stock/barMax)*100));
+    const barColor=isOut?'#ef4444':isLow?'#f59e0b':'#4ade80';
+    const statusBadge=isOut
+      ?'<span style="background:#fee2e2;color:#ef4444;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700">❌ Out of Stock</span>'
+      :isLow
+      ?'<span style="background:#fef3c7;color:#d97706;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700">⚠️ Low Stock</span>'
+      :'<span style="background:rgba(74,222,128,0.12);color:#4ade80;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700">✓ In Stock</span>';
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:22px">${p.emoji||'📦'}</span>
+          <div>
+            <div style="font-weight:600;font-size:13px">${p.name}</div>
+            <div style="font-size:11px;color:var(--muted);font-family:monospace">${p.barcode||'—'}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-size:13px;color:var(--muted)">${p.category||'—'}</td>
+      <td style="font-weight:700;color:var(--brand)">KSh ${parseFloat(p.price||0).toLocaleString()}</td>
+      <td style="font-size:13px;color:var(--muted)">KSh ${parseFloat(p.cost||0).toLocaleString()}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="inv-stock-bar-bg"><div class="inv-stock-bar-fill" style="width:${barPct}%;background:${barColor}"></div></div>
+          <span style="font-weight:800;font-size:14px;color:${barColor}">${stock}</span>
+        </div>
+      </td>
+      <td style="font-size:13px;color:var(--muted)">${threshold}</td>
+      <td>${statusBadge}</td>
+      <td><button class="inv-restock-btn" onclick="openRestockModal('${p.id}')">+ Restock</button></td>
+    </tr>`;
   }).join('');
 }
 
@@ -1112,7 +1241,6 @@ function renderReport(range){
   const netEl=document.getElementById('statNetProfit');
   if(netEl){netEl.textContent=`KSh ${Math.round(netProfit).toLocaleString()}`;netEl.style.color=netProfit>=0?'var(--brand)':'#ef4444';}
 
-  // Payment breakdown panel
   const cashRev=filtered.filter(s=>s.paymentMethod==='cash').reduce((s,x)=>s+parseFloat(x.total||0),0);
   const mpesaRev=filtered.filter(s=>s.paymentMethod==='mpesa').reduce((s,x)=>s+parseFloat(x.total||0),0);
   const payMethods=[{label:'Cash',color:'#f59e0b',amount:cashRev},{label:'M-Pesa',color:'#16a34a',amount:mpesaRev}];
@@ -1128,31 +1256,24 @@ function renderReport(range){
   } else {
     payWrap.innerHTML='<div style="color:var(--muted);font-size:13px">No sales in this period</div>';
   }
-  // Profit summary
   document.getElementById('psSummaryRevenue').textContent=`KSh ${revenue.toLocaleString()}`;
   document.getElementById('psSummaryCOGS').textContent=`KSh ${Math.round(cogs).toLocaleString()}`;
   const gpPct=revenue>0?Math.round((grossProfit/revenue)*100):0;
   document.getElementById('psSummaryProfit').textContent=`KSh ${Math.round(grossProfit).toLocaleString()} (${gpPct}%)`;
 
-  // Bar chart
   renderBarChart();
-  // Low stock panel
-  renderLowStockPanel();
 
-  // Cashier breakdown
   const cashierMap={};
   filtered.forEach(s=>{const name=s.cashier||'Unknown';if(!cashierMap[name])cashierMap[name]={count:0,revenue:0,cash:0,mpesa:0};cashierMap[name].count++;cashierMap[name].revenue+=parseFloat(s.total||0);if(s.paymentMethod==='mpesa')cashierMap[name].mpesa+=parseFloat(s.total||0);else cashierMap[name].cash+=parseFloat(s.total||0);});
   const cbody=document.getElementById('cashierBreakdownBody');
   const rows=Object.entries(cashierMap);
   cbody.innerHTML=rows.length?rows.sort((a,b)=>b[1].revenue-a[1].revenue).map(([name,d])=>`<tr><td style="font-weight:600">${name}</td><td>${d.count}</td><td style="font-weight:700;color:var(--brand)">KSh ${d.revenue.toLocaleString()}</td><td>KSh ${d.cash.toLocaleString()}</td><td>KSh ${d.mpesa.toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:16px">No data</td></tr>';
 
-  // Sales table
   const tbody=document.getElementById('salesTableBody');
   if(!filtered.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px">No sales in this period</td></tr>';return;}
   tbody.innerHTML=filtered.slice(0,50).map(s=>{
     const items=(()=>{try{return JSON.parse(s.items);}catch{return[];}})();
     const time=s.createdAt instanceof Date?s.createdAt.toLocaleString('en-KE'):new Date(s.createdAt).toLocaleString('en-KE');
-    // Receipt number — show with fallback
     const rcpNum=s.receiptNumber||`#${s.id.slice(0,6).toUpperCase()}`;
     const itemLines=items.map(i=>`<div style="display:flex;align-items:baseline;gap:5px;padding:2px 0;border-bottom:1px dotted var(--border);line-height:1.5"><span style="font-size:13px;flex-shrink:0">${i.emoji||'📦'}</span><span style="flex:1;font-size:12px;color:var(--text);font-weight:500">${i.name}</span><span style="font-size:11px;color:var(--muted);white-space:nowrap">${i.qty} × KSh ${parseFloat(i.price).toLocaleString()}</span><span style="font-size:12px;color:var(--brand);font-weight:600;white-space:nowrap">= KSh ${(parseFloat(i.price)*i.qty).toLocaleString()}</span></div>`).join('');
     return `<tr>
@@ -1167,7 +1288,7 @@ function renderReport(range){
   }).join('');
 }
 
-// ── BAR CHART (last 14 days) ──
+// ── BAR CHART ──
 function renderBarChart(){
   const wrap=document.getElementById('barChartWrap');
   if(!wrap)return;
@@ -1184,7 +1305,6 @@ function renderBarChart(){
   const maxRev=Math.max(...days.map(d=>d.rev),1);
   wrap.innerHTML=days.map(d=>{
     const h=Math.max(4,Math.round((d.rev/maxRev)*90));
-    const fmtRev=d.rev>=1000?`${(d.rev/1000).toFixed(1)}k`:`${d.rev}`;
     return `<div class="bar-col" title="KSh ${d.rev.toLocaleString()} — ${d.label}">
       <div class="bar-fill ${d.isToday?'today':''}" style="height:${h}px" title="KSh ${d.rev.toLocaleString()}"></div>
       <div class="bar-label">${d.label}</div>
@@ -1215,12 +1335,13 @@ function exportCSV(){
 
 // ── TABS ──
 function switchTab(tab){
-  if((tab==='settings'||tab==='reports'||tab==='expenses')&&!isOwner()){showToast('Owner access required','error');return;}
+  if((tab==='settings'||tab==='reports'||tab==='expenses'||tab==='inventory')&&!isOwner()){showToast('Owner access required','error');return;}
   activeTab=tab;
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(`tab-${tab}`).classList.add('active');
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(`page-${tab}`).classList.add('active');
   if(tab==='expenses')renderExpenses();
   if(tab==='reports')renderReport(currentReportRange);
+  if(tab==='inventory')renderInventoryPage();
 }
 
 // ── TOASTS ──
@@ -1258,7 +1379,6 @@ function showShiftSummary(){
 function confirmLogout(){document.getElementById('shiftModal').classList.add('hidden');doLogout();}
 
 // ── EXPENSES ──
-let allExpensesLoaded=false;
 const EXPENSE_ICONS={Rent:'🏠',Electricity:'💡',Water:'💧',Supplier:'🚚',Transport:'🚗',Staff:'👤',Packaging:'📦',Repairs:'🔧',Other:'📝'};
 function listenExpenses(){
   db.collection('expenses').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
@@ -1295,18 +1415,23 @@ function renderExpenses(){
   }).join('');
 }
 
-// ── RECEIPT NUMBER ──
+// ── RECEIPT NUMBER — Global sequential RC-00001, RC-00002… ──
 async function generateReceiptNumber(){
-  const today=new Date(),dateStr=today.getFullYear().toString()+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0');
-  const counterRef=db.collection('settings').doc('receiptCounter');
+  const counterRef=db.collection('settings').doc('globalReceiptCounter');
   try{
     const result=await db.runTransaction(async tx=>{
-      const doc=await tx.get(counterRef);let seq=1;
-      if(doc.exists){const data=doc.data();seq=data.date===dateStr?(data.seq||0)+1:1;}
-      tx.set(counterRef,{date:dateStr,seq},{merge:false});return seq;
+      const doc=await tx.get(counterRef);
+      let seq=1;
+      if(doc.exists){seq=(doc.data().seq||0)+1;}
+      tx.set(counterRef,{seq},{merge:false});
+      return seq;
     });
-    return `RCP-${dateStr}-${String(result).padStart(4,'0')}`;
-  }catch(e){return `RCP-${dateStr}-${Date.now().toString().slice(-4)}`;}
+    return `RC-${String(result).padStart(5,'0')}`;
+  }catch(e){
+    // Fallback: use timestamp-based number if transaction fails
+    const ts=Date.now();
+    return `RC-${String(ts).slice(-5)}`;
+  }
 }
 
 function buildReceiptLines(sale){
